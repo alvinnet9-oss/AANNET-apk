@@ -1,13 +1,33 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alvinalfatihnet — Billing WiFi</title>
+  <title>Alvinalfatihnet — Billing WiFi · Web &amp; APK</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0ea5e9" />
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <h1>Alvinalfatihnet Billing WiFi</h1>
+<body class="min-h-screen bg-[#0b1220] text-slate-100 p-4">
+  <div class="max-w-lg mx-auto bg-[#111c2d] border border-slate-700/70 rounded-2xl p-6 space-y-4">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/50 flex items-center justify-center font-extrabold text-sky-400">AVN</div>
+      <div>
+        <h1 class="text-lg font-bold text-white">Alvinalfatihnet</h1>
+        <p class="text-xs text-slate-400">Billing WiFi &bull; Web &amp; APK</p>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400">Billing WiFi &bull; Web &amp; APK</p>
+      </div>
+    </div>
+    <p class="text-sm text-slate-300">Halaman siap di-upgrade ke form login, ganti sandi, dan anti-bot.</p>
+  </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
