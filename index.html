@@ -8,21 +8,363 @@
   <meta name="theme-color" content="#0ea5e9" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen bg-[#0b1220] text-slate-100 p-4">
-  <div class="max-w-lg mx-auto bg-[#111c2d] border border-slate-700/70 rounded-2xl p-6 space-y-4">
-    <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/50 flex items-center justify-center font-extrabold text-sky-400">AVN</div>
-      <div>
-        <h1 class="text-lg font-bold text-white">Alvinalfatihnet</h1>
-        <p class="text-xs text-slate-400">Billing WiFi &bull; Web &amp; APK</p>
+<body class="min-h-screen bg-[#0b1220] text-slate-100 p-4 antialiased">
+  <div class="max-w-xl mx-auto space-y-4">
+    <header class="bg-[#111c2d] border border-slate-700/70 rounded-2xl p-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/50 flex items-center justify-center font-extrabold text-sky-400 text-lg">
+          AVN
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-white leading-tight">Alvinalfatihnet</h1>
+          <p class="text-xs text-slate-400">Billing WiFi &bull; Admin, Teknisi &amp; Pelanggan</p>
+        </div>
       </div>
-    </div>
-    <p class="text-xs text-slate-400">Billing WiFi &bull; Web &amp; APK</p>
+      <span id="sessionBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+        Belum masuk
+      </span>
+    </header>
+
+    <nav class="grid grid-cols-2 gap-2 bg-[#111c2d] p-1.5 rounded-xl border border-slate-700/70">
+      <button id="tabLogin" type="button" class="py-2 rounded-lg text-sm font-semibold bg-sky-500 text-slate-950">
+        Masuk
+      </button>
+      <button id="tabPassword" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800">
+        Ganti Sandi
+      </button>
+    </nav>
+
+    <div id="alertBox" class="hidden rounded-xl p-3 text-sm border"></div>
+
+    <!-- TAB MASUK -->
+    <section id="panelLogin" class="bg-[#111c2d] border border-slate-700/70 rounded-2xl p-5 space-y-4">
+      <form id="formLogin" class="space-y-3.5" novalidate>
+        <input type="text" name="website_hp" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Role</label>
+          <select id="loginRole" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white">
+            <option value="admin">Admin</option>
+            <option value="technician">Teknisi</option>
+            <option value="customer">Pelanggan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Username / ID Pelanggan</label>
+          <input id="loginUser" type="text" required placeholder="Contoh: admin / teknisi1 / avn001"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Kata Sandi</label>
+          <input id="loginPass" type="password" required placeholder="Masukkan kata sandi"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+        </div>
+
+        <!-- ANTI-BOT -->
+        <div id="botVerificationModule" class="rounded-xl bg-slate-900/90 border border-slate-700 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-sky-300">Verifikasi Anti-Bot</span>
+            <button id="refreshBot" type="button" class="text-xs text-sky-400 underline">Acak ulang</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <canvas id="botCanvas" width="150" height="42" class="rounded-lg border border-slate-700 bg-[#0b1220]"></canvas>
+            <div class="flex-1">
+              <label id="mathPrompt" for="botAnswer" class="block text-xs text-slate-300 mb-1"></label>
+              <input id="botAnswer" type="number" required placeholder="Jawaban"
+                class="w-full rounded-lg bg-[#0b1220] border border-slate-700 px-3 py-1.5 text-sm text-white" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">
+          Masuk ke Billing WiFi
+        </button>
+      </form>
+
+      <div id="sessionCard" class="hidden rounded-xl bg-slate-900 border border-emerald-500/40 p-4 space-y-2 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-emerald-300">Sesi Aktif</span>
+          <button id="btnLogout" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 border border-slate-700">
+            Keluar
+          </button>
+        </div>
+        <p id="sessionInfo" class="text-slate-300 text-xs"></p>
       </div>
-    </div>
-    <p class="text-sm text-slate-300">Halaman siap di-upgrade ke form login, ganti sandi, dan anti-bot.</p>
+    </section>
+
+    <!-- TAB GANTI SANDI -->
+    <section id="panelPassword" class="hidden bg-[#111c2d] border border-slate-700/70 rounded-2xl p-5 space-y-4">
+      <div class="flex gap-2">
+        <button id="modeSelf" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-300 border border-sky-500/40">
+          Ganti Sandi Mandiri
+        </button>
+        <button id="modeAdminReset" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-700">
+          Reset Sandi (Admin)
+        </button>
+      </div>
+
+      <form id="formPassword" class="space-y-3.5" novalidate>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Role Target</label>
+          <select id="pwRole" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white">
+            <option value="admin">Admin</option>
+            <option value="technician">Teknisi</option>
+            <option value="customer">Pelanggan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Username / ID Target</label>
+          <input id="pwUser" type="text" required placeholder="Contoh: teknisi1 atau avn001"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+        </div>
+        <div id="oldPassWrap">
+          <label class="block text-xs font-medium text-slate-300 mb-1">Kata Sandi Lama</label>
+          <input id="pwOld" type="password" placeholder="Wajib untuk ganti sandi mandiri"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+        </div>
+        <div id="adminKeyWrap" class="hidden">
+          <label class="block text-xs font-medium text-amber-300 mb-1">Sandi Verifikasi Admin</label>
+          <input id="pwAdminKey" type="password" placeholder="Masukkan sandi Admin saat ini"
+            class="w-full rounded-xl bg-slate-900 border border-amber-500/40 px-3 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Kata Sandi Baru (min. 6 karakter)</label>
+          <input id="pwNew" type="password" required placeholder="Sandi baru"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+          <div class="mt-2 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div id="pwBar" class="h-full w-0 bg-rose-500 transition-all"></div>
+          </div>
+          <p id="pwStrengthText" class="text-[11px] text-slate-400 mt-1">Kekuatan sandi: -</p>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+          Simpan Kata Sandi
+        </button>
+      </form>
+    </section>
   </div>
+
   <script>
+    const STORAGE_USERS = 'avn_billing_users_v1';
+    const STORAGE_SESSION = 'avn_billing_session_v1';
+    const DEFAULT_USERS = [
+      { role: 'admin', username: 'admin', pass: 'admin123' },
+      { role: 'technician', username: 'teknisi1', pass: 'tek123' },
+      { role: 'customer', username: 'avn001', pass: 'pelanggan123' }
+    ];
+
+    function getUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USERS);
+        if (!raw) {
+          localStorage.setItem(STORAGE_USERS, JSON.stringify(DEFAULT_USERS));
+          return [...DEFAULT_USERS];
+        }
+        return JSON.parse(raw);
+      } catch (_) {
+        return [...DEFAULT_USERS];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    }
+
+    function showAlert(msg, ok = false) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = ok
+        ? 'rounded-xl p-3 text-sm border bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
+        : 'rounded-xl p-3 text-sm border bg-rose-950/70 border-rose-500/50 text-rose-200';
+      box.classList.remove('hidden');
+    }
+
+    let expectedMath = 0;
+    let botStartedAt = Date.now();
+    function initBotChallenge() {
+      const a = Math.floor(Math.random() * 8) + 2;
+      const b = Math.floor(Math.random() * 7) + 1;
+      expectedMath = a + b;
+      botStartedAt = Date.now();
+      document.getElementById('mathPrompt').textContent = `Hitung: ${a} + ${b} = ?`;
+      document.getElementById('botAnswer').value = '';
+
+      const canvas = document.getElementById('botCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < 6; i++) {
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(56,189,248,0.28)' : 'rgba(148,163,184,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(`AVN-${a}${b}`, 18, 27);
+    }
+
+    function renderSession() {
+      const badge = document.getElementById('sessionBadge');
+      const card = document.getElementById('sessionCard');
+      const info = document.getElementById('sessionInfo');
+      let session = null;
+      try { session = JSON.parse(localStorage.getItem(STORAGE_SESSION) || 'null'); } catch (_) {}
+
+      if (session) {
+        badge.textContent = `${session.role.toUpperCase()} · ${session.username}`;
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        info.textContent = `Masuk sebagai ${session.username} (${session.role}) sejak ${session.time}.`;
+        card.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Belum masuk';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        card.classList.add('hidden');
+      }
+    }
+
+    const tabLogin = document.getElementById('tabLogin');
+    const tabPassword = document.getElementById('tabPassword');
+    const panelLogin = document.getElementById('panelLogin');
+    const panelPassword = document.getElementById('panelPassword');
+
+    tabLogin.addEventListener('click', () => {
+      panelLogin.classList.remove('hidden');
+      panelPassword.classList.add('hidden');
+      tabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-sky-500 text-slate-950';
+      tabPassword.className = 'py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800';
+    });
+
+    tabPassword.addEventListener('click', () => {
+      panelPassword.classList.remove('hidden');
+      panelLogin.classList.add('hidden');
+      tabPassword.className = 'py-2 rounded-lg text-sm font-semibold bg-sky-500 text-slate-950';
+      tabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800';
+    });
+
+    let resetMode = 'self';
+    const modeSelf = document.getElementById('modeSelf');
+    const modeAdminReset = document.getElementById('modeAdminReset');
+    const oldPassWrap = document.getElementById('oldPassWrap');
+    const adminKeyWrap = document.getElementById('adminKeyWrap');
+
+    modeSelf.addEventListener('click', () => {
+      resetMode = 'self';
+      oldPassWrap.classList.remove('hidden');
+      adminKeyWrap.classList.add('hidden');
+      modeSelf.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-sky-300 border border-sky-500/40';
+      modeAdminReset.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-700';
+    });
+
+    modeAdminReset.addEventListener('click', () => {
+      resetMode = 'admin';
+      oldPassWrap.classList.add('hidden');
+      adminKeyWrap.classList.remove('hidden');
+      modeAdminReset.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300 border border-amber-500/40';
+      modeSelf.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-700';
+    });
+
+    document.getElementById('pwNew').addEventListener('input', (e) => {
+      const v = e.target.value;
+      let score = 0;
+      if (v.length >= 6) score += 35;
+      if (v.length >= 10) score += 25;
+      if (/[A-Z]/.test(v) && /[0-9]/.test(v)) score += 25;
+      if (/[^A-Za-z0-9]/.test(v)) score += 15;
+      const bar = document.getElementById('pwBar');
+      const txt = document.getElementById('pwStrengthText');
+      bar.style.width = `${score}%`;
+      if (score >= 75) {
+        bar.className = 'h-full bg-emerald-400 transition-all';
+        txt.textContent = 'Kekuatan sandi: Kuat';
+      } else if (score >= 40) {
+        bar.className = 'h-full bg-amber-400 transition-all';
+        txt.textContent = 'Kekuatan sandi: Sedang';
+      } else {
+        bar.className = 'h-full bg-rose-500 transition-all';
+        txt.textContent = v ? 'Kekuatan sandi: Lemah' : 'Kekuatan sandi: -';
+      }
+    });
+
+    document.getElementById('refreshBot').addEventListener('click', initBotChallenge);
+
+    document.getElementById('formLogin').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const hp = e.target.website_hp.value.trim();
+      const elapsed = Date.now() - botStartedAt;
+      const ans = Number(document.getElementById('botAnswer').value);
+      if (hp || elapsed < 800 || ans !== expectedMath) {
+        initBotChallenge();
+        return showAlert('Verifikasi anti-bot gagal. Coba hitung ulang.');
+      }
+
+      const role = document.getElementById('loginRole').value;
+      const username = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const users = getUsers();
+      const found = users.find((u) => u.role === role && u.username === username && u.pass === pass);
+
+      if (!found) {
+        initBotChallenge();
+        return showAlert('Role, username, atau kata sandi tidak cocok.');
+      }
+
+      localStorage.setItem(STORAGE_SESSION, JSON.stringify({
+        role: found.role,
+        username: found.username,
+        time: new Date().toLocaleString('id-ID')
+      }));
+      renderSession();
+      initBotChallenge();
+      showAlert(`Berhasil masuk sebagai ${found.username} (${found.role}).`, true);
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_SESSION);
+      renderSession();
+      showAlert('Sesi telah ditutup.', true);
+    });
+
+    document.getElementById('formPassword').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const role = document.getElementById('pwRole').value;
+      const username = document.getElementById('pwUser').value.trim();
+      const newPass = document.getElementById('pwNew').value;
+
+      if (newPass.length < 6) {
+        return showAlert('Kata sandi baru minimal 6 karakter.');
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex((u) => u.role === role && u.username === username);
+      if (idx === -1) {
+        return showAlert('Akun target tidak ditemukan.');
+      }
+
+      if (resetMode === 'self') {
+        const oldPass = document.getElementById('pwOld').value;
+        if (users[idx].pass !== oldPass) {
+          return showAlert('Kata sandi lama salah.');
+        }
+      } else {
+        const adminKey = document.getElementById('pwAdminKey').value;
+        const adminOk = users.some((u) => u.role === 'admin' && u.pass === adminKey);
+        if (!adminOk) {
+          return showAlert('Sandi verifikasi Admin tidak valid.');
+        }
+      }
+
+      users[idx].pass = newPass;
+      saveUsers(users);
+      e.target.reset();
+      document.getElementById('pwBar').style.width = '0%';
+      document.getElementById('pwStrengthText').textContent = 'Kekuatan sandi: -';
+      showAlert(`Kata sandi untuk ${username} (${role}) berhasil diperbarui.`, true);
+    });
+
+    initBotChallenge();
+    renderSession();
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./service-worker.js').catch(() => {});
